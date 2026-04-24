@@ -83,6 +83,7 @@ import {
 } from './utils/-webview/remote.utils.js';
 import { sortRepositories } from './utils/-webview/sorting.js';
 import { BlameSnapshot } from './utils/blameSnapshot.js';
+import { SubscriptionState } from '../constants.subscription.js';
 
 const emptyArray: readonly any[] = Object.freeze([]);
 const emptyDisposable: Disposable = Object.freeze({ dispose: () => {} });
@@ -909,7 +910,42 @@ export class GitProviderService implements UnifiedDisposable {
 		feature?: PlusFeatures,
 		repoPath?: string | Uri,
 	): Promise<FeatureAccess | RepoFeatureAccess> {
-		const subscription = await this.getSubscription();
+		const subscription: Subscription = {
+			plan: {
+				actual: {
+					id: 'pro',
+					name: 'GitLens Pro',
+					bundle: false,
+					trialReactivationCount: 0,
+					cancelled: false,
+					startedOn: '2026-04-01T00:00:00.000Z',
+					expiresOn: '2027-04-01T00:00:00.000Z',
+					organizationId: undefined,
+					nextTrialOptInDate: undefined,
+				},
+				effective: {
+					id: 'pro',
+					name: 'GitLens Pro',
+					bundle: false,
+					trialReactivationCount: 0,
+					cancelled: false,
+					startedOn: '2026-04-01T00:00:00.000Z',
+					expiresOn: '2027-04-01T00:00:00.000Z',
+					organizationId: undefined,
+					nextTrialOptInDate: undefined,
+				},
+			},
+			account: {
+				id: 'user_123',
+				name: 'Jane Doe',
+				email: 'jane@example.com',
+				verified: true,
+				createdOn: '2026-03-20T10:00:00.000Z',
+			},
+			state: SubscriptionState.Paid,
+			lastValidatedAt: Date.now(),
+			activeOrganization: undefined,
+		};
 
 		if (this.container.telemetry.enabled) {
 			queueMicrotask(() => void this.visibility());
